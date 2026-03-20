@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laboratorio de Yany - Completo</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      color: white;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,215,0,0.06), transparent 20%),
+        radial-gradient(circle at 80% 30%, rgba(0,255,255,0.04), transparent 15%),
+        linear-gradient(180deg, #050505 0%, #130d10 45%, #0b0b14 100%);
+    }
+
+    #inicio {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background:
+        radial-gradient(circle at center, rgba(255,215,0,0.08), transparent 30%),
+        linear-gradient(180deg, #050505, #120d12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+    }
+
+    #inicio h1 {
+      color: gold;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+    }
+
+    #inicio p {
+      max-width: 760px;
+      line-height: 1.5;
+      color: #ddd;
+      margin: 8px 0;
+    }
+
+    .btn-inicio {
+      margin-top: 14px;
+      background: #1f1f1f;
+      color: gold;
+      border: 1px solid gold;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    #hud {
+      height: 14vh;
+      background: linear-gradient(180deg, #111, #090909);
+      border-bottom: 3px solid #ffd700;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 0 25px rgba(255,215,0,0.12);
+      gap: 8px;
+      padding: 0 10px;
+    }
+
+    .stat {
+      text-align: center;
+      border: 1px solid #333;
+      padding: 6px 14px;
+      border-radius: 10px;
+      min-width: 100px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .oro {
+      color: gold;
+      font-weight: bold;
+    }
+
+    #btn-libro, #btn-tienda, #btn-pausa {
+      background: #1f1f1f;
+      color: gold;
+      border: 1px solid gold;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #mundo {
+      position: relative;
+      width: 100vw;
+      height: 86vh;
+      display: flex;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 75% 20%, rgba(0,255,255,0.05), transparent 18%),
+        radial-gradient(circle at 25% 80%, rgba(255,215,0,0.04), transparent 20%),
+        linear-gradient(180deg, #0a0a0a, #110d12);
+    }
+
+    #mina-room {
+      width: 28vw;
+      height: 100%;
+      position: relative;
+      border-right: 3px dashed gold;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,215,0,0.05), transparent 18%),
+        linear-gradient(180deg, #1a120b, #120f0b);
+    }
+
+    .altar {
+      position: absolute;
+      width: 130px;
+      text-align: center;
+      color: gold;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .altar img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 5px;
+      filter: drop-shadow(0 0 7px gold);
+    }
+
+    #lab-room {
+      width: 72vw;
+      height: 100%;
+      position: relative;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(0,255,255,0.05), transparent 18%),
+        radial-gradient(circle at 35% 65%, rgba(255,215,0,0.04), transparent 15%),
+        linear-gradient(180deg, #070707, #09090c);
+    }
+
+    #puerta {
+      position: absolute;
+      left: 10px;
+      top: 12%;
+      width: 135px;
+      z-index: 5;
+      object-fit: contain;
+    }
+
+    .estacion {
+      position: absolute;
+      width: 200px;
+      height: 230px;
+      text-align: center;
+      border-radius: 10px;
+    }
+
+    .estacion b {
+      font-size: 10px;
+      color: gold;
+      display: block;
+      margin-top: 10px;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(255,215,0,0.4);
+    }
+
+    .mesa-visual {
+      background: url('img/mesa.png') no-repeat center;
+      background-size: contain;
+    }
+
+    #est-limpieza { left: 150px; top: 8%; }
+    #est-ensamble { left: 420px; top: 8%; }
+    #est-resina   { right: 80px; top: 8%; }
+
+    #est-pulido   { left: 150px; bottom: 30px; }
+    #est-tesla    { left: 420px; bottom: 30px; }
+    #est-entrega  { right: 80px; bottom: 30px; }
+
+    #visor-libre {
+      position: absolute;
+      top: 42px;
+      left: 30px;
+      width: 140px;
+      height: 140px;
+    }
+
+    .capa {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      top: 0;
+      left: 0;
+    }
+
+    .cristal-secundario {
+      width: 82%;
+      height: 82%;
+      top: 9%;
+      left: 9%;
+      opacity: 0.9;
+    }
+
+    .cristal-terciario {
+      width: 66%;
+      height: 66%;
+      top: 17%;
+      left: 17%;
+      opacity: 0.85;
+    }
+
+    .objeto-estacion {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      margin-top: 36px;
+      position: relative;
+      z-index: 3;
+    }
+
+    #v-caja {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      margin-top: 80px;
+      display: none;
+      position: relative;
+      z-index: 3;
+    }
+
+    #v-resina {
+      display: none;
+      opacity: 0.55;
+    }
+
+    #yany {
+      position: absolute;
+      width: 115px;
+      left: 430px;
+      top: 320px;
+      z-index: 1000;
+      transition: transform 0.1s;
+      object-fit: contain;
+    }
+
+    #aura-yany {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,215,0,0.25), transparent 65%);
+      display: none;
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    #cliente-cont {
+      position: absolute;
+      left: -160px;
+      bottom: 40px;
+      width: 120px;
+      transition: left 1.2s ease-out;
+      z-index: 50;
+    }
+
+    #img-cliente, #img-ente {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+    }
+
+    #img-ente {
+      position: absolute;
+      inset: auto auto 10px -8px;
+      width: 130px;
+      display: none;
+      z-index: 1;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    #nube {
+      position: absolute;
+      bottom: 120%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border-radius: 15px;
+      padding: 10px;
+      border: 3px solid gold;
+      display: none;
+      gap: 5px;
+      min-width: 170px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .icon-nube {
+      width: 35px;
+      height: 35px;
+      object-fit: contain;
+    }
+
+    #panel-seleccion {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.96);
+      border: 2px solid gold;
+      padding: 20px;
+      display: none;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      border-radius: 15px;
+      z-index: 2000;
+      box-shadow: 0 0 25px rgba(255,215,0,0.15);
+    }
+
+    .op {
+      background: #222;
+      color: white;
+      border: 1px solid #444;
+      padding: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .op.active {
+      border-color: gold;
+      box-shadow: 0 0 15px gold;
+      background: #333;
+    }
+
+    #sutil-pop, #bonus-pop, #coin-pop {
+      position: absolute;
+      display: none;
+      z-index: 3000;
+      pointer-events: none;
+      font-weight: bold;
+    }
+
+    #sutil-pop {
+      color: gold;
+      font-size: 2.4em;
+      text-shadow: 0 0 20px gold;
+    }
+
+    #bonus-pop {
+      color: cyan;
+      font-size: 1.5em;
+      text-shadow: 0 0 18px cyan;
+    }
+
+    #coin-pop {
+      color: #7CFF6B;
+      font-size: 1.8em;
+      text-shadow: 0 0 18px #7CFF6B;
+    }
+
+    #efecto-limpieza, #efecto-pulido, #efecto-humo {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      display: none;
+      z-index: 2500;
+      pointer-events: none;
+    }
+
+    #efecto-tesla {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      display: none;
+      z-index: 2500;
+      pointer-events: none;
+    }
+
+    #libro-panel, #tienda-panel {
+      position: fixed;
+      top: 14vh;
+      right: 0;
+      width: 360px;
+      height: 86vh;
+      background: rgba(10,10,10,0.98);
+      border-left: 3px solid gold;
+      transform: translateX(100%);
+      transition: transform 0.35s ease;
+      z-index: 4000;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    #libro-panel.abierto, #tienda-panel.abierto {
+      transform: translateX(0);
+    }
+
+    #libro-panel h2, #tienda-panel h2 {
+      color: gold;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    #nota-libro, #nota-tienda {
+      color: #d7d7d7;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      padding: 12px;
+      border: 1px solid #333;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .entrada-libro, .item-tienda {
+      border: 1px solid #444;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .entrada-libro strong, .item-tienda strong {
+      color: gold;
+    }
+
+    .btn-libro-wa, .btn-comprar {
+      margin-top: 10px;
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 10px;
+      width: 100%;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn-comprar {
+      background: #7c5cff;
+    }
+
+    .texto-libro-vacio {
+      color: #aaa;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    #controles-movil {
+      position: fixed;
+      inset: auto 0 10px 0;
+      display: none;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 6000;
+      pointer-events: none;
+    }
+
+    .grupo-movil {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .btn-touch {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid gold;
+      background: rgba(20,20,20,0.82);
+      color: gold;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    @media (max-width: 900px) {
+      #hud {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 16vh;
+        padding: 8px;
+      }
+
+      #mundo {
+        height: calc(100vh - 16vh);
+      }
+
+      #mina-room { width: 30vw; }
+      #lab-room { width: 70vw; }
+
+      #est-limpieza { left: 90px; top: 8%; }
+      #est-ensamble { left: 320px; top: 8%; }
+      #est-resina   { right: 30px; top: 8%; }
+
+      #est-pulido   { left: 90px; bottom: 30px; }
+      #est-tesla    { left: 320px; bottom: 30px; }
+      #est-entrega  { right: 30px; bottom: 30px; }
+
+      #controles-movil {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body onclick="this.focus()">
+
+  <div id="inicio">
+    <h1>Bienvenido al Taller de Yany</h1>
+    <p>Construye orgonitas, limpia cristales, mezcla materiales, mejora tu taller y guarda tus recetas en el libro.</p>
+    <p><strong>Computador:</strong> WASD mover, E interactuar, Y abrir selección, R vaciar maleta, L libro, T tienda.</p>
+    <p><strong>Celular:</strong> usa los controles táctiles en pantalla.</p>
+    <button class="btn-inicio" onclick="iniciarJuego()">Jugar</button>
+  </div>
+
+  <audio id="snd-recoger" src="audio/recoger.mp3"></audio>
+  <audio id="snd-exito" src="audio/exito.mp3"></audio>
+  <audio id="snd-error" src="audio/fallo.mp3"></audio>
+  <audio id="snd-electrico" src="audio/electrico.mp3"></audio>
+  <audio id="snd-brillo" src="audio/brillo.mp3"></audio>
+  <audio id="snd-splash" src="audio/splash.mp3"></audio>
+  <audio id="snd-magia" src="audio/magia.mp3"></audio>
+
+  <div id="hud">
+    <div class="stat">RONDA<br><span id="txt-lvl" class="oro">1</span></div>
+    <div class="stat">MONEDAS<br><span id="txt-monedas" class="oro">0</span></div>
+    <div class="stat">MALETA [R]<br><span id="txt-maleta" style="color:cyan">Vacía</span></div>
+    <div class="stat">FASE<br><span id="txt-fase" class="oro">Limpieza</span></div>
+    <div class="stat">TIEMPO<br><span id="txt-tiempo" class="oro">60</span>s</div>
+    <button id="btn-libro" onclick="toggleLibro()">📖 Libro [L]</button>
+    <button id="btn-tienda" onclick="toggleTienda()">🛒 Tienda [T]</button>
+    <button id="btn-pausa" onclick="togglePausa()">⏸️ Pausa</button>
+  </div>
+
+  <div id="mundo">
+    <div id="mina-room">
+      <div class="altar" style="top:10%; left:25%;" id="altar-moldes">
+        <img src="img/nexus.png" alt="Molde">MOLDES [Y]
+      </div>
+
+      <div class="altar" style="top:42%; left:25%;" id="altar-cristales">
+        <img src="img/amatista.png" alt="Cristal">CRISTALES [Y]
+      </div>
+
+      <div class="altar" style="top:75%; left:25%;" id="altar-metales">
+        <img src="img/aluminio.png" alt="Metal">METALES [Y]
+      </div>
+    </div>
+
+    <div id="lab-room">
+      <img src="img/puerta.png" id="puerta" alt="Puerta">
+
+      <div id="est-limpieza" class="estacion mesa-visual">
+        <img src="img/agua.png" class="objeto-estacion" alt="Agua">
+        <b>1. LIMPIAR CRISTALES [E]</b>
+      </div>
+
+      <div id="est-ensamble" class="estacion mesa-visual">
+        <b>2. ENSAMBLE [E]</b>
+        <div id="visor-libre">
+          <img id="v-metal" class="capa" alt="">
+          <img id="v-cristal1" class="capa" alt="">
+          <img id="v-cristal2" class="capa cristal-secundario" alt="">
+          <img id="v-cristal3" class="capa cristal-terciario" alt="">
+          <img id="v-molde" class="capa" alt="">
+          <img id="v-resina" class="capa" src="img/resina.png" alt="">
+        </div>
+      </div>
+
+      <div id="est-resina" class="estacion mesa-visual">
+        <img src="img/resina.png" class="objeto-estacion" alt="Resina">
+        <b>3. PONER RESINA [E]</b>
+      </div>
+
+      <div id="est-pulido" class="estacion mesa-visual">
+        <img src="img/brillo.png" class="objeto-estacion" alt="Pulido">
+        <b>4. PULIR PIEZA [E]</b>
+      </div>
+
+      <div id="est-tesla" class="estacion mesa-visual">
+        <img src="img/agujas.png" class="objeto-estacion" id="v-agujas" alt="Tesla" style="opacity:0.3;">
+        <b>5. CARGA TESLA [E]</b>
+      </div>
+
+      <div id="est-entrega" class="estacion mesa-visual">
+        <img src="img/cajita.png" id="v-caja" alt="Caja">
+        <b>6. ENTREGAR [E]</b>
+      </div>
+
+      <div id="cliente-cont">
+        <img src="img/ente_sombra.png" id="img-ente" alt="Ente">
+        <div id="nube"></div>
+        <img src="img/cliente.png" id="img-cliente" alt="Cliente">
+      </div>
+    </div>
+
+    <div id="aura-yany"></div>
+    <img src="img/yany.png" id="yany" alt="Yany">
+
+    <div id="sutil-pop">SUTIL!!</div>
+    <div id="bonus-pop">+20 NUEVA RECETA</div>
+    <div id="coin-pop">+10 MONEDAS</div>
+
+    <img id="efecto-limpieza" src="img/agua.png" alt="">
+    <img id="efecto-pulido" src="img/brillo.png" alt="">
+    <img id="efecto-humo" src="img/humo.png" alt="">
+    <img id="efecto-tesla" src="img/chispas.png" alt="">
+  </div>
+
+  <div id="panel-seleccion"></div>
+
+  <div id="libro-panel">
+    <h2>📖 Libro de Mezclas</h2>
+    <div id="nota-libro">
+      Aquí aparecen las recetas que ya has hecho en el laboratorio.
+      Si alguna mezcla te gusta, puedes guardarla como referencia y pedirle a Yany que te la haga en la vida real.
+    </div>
+    <div id="lista-libro">
+      <p class="texto-libro-vacio">Todavía no has registrado mezclas.</p>
+    </div>
+  </div>
+
+  <div id="tienda-panel">
+    <h2>🛒 Tienda Alquimista</h2>
+    <div id="nota-tienda">
+      Gasta tus monedas para mejorar tu laboratorio y hacer tus rondas más fáciles.
+    </div>
+
+    <div class="item-tienda">
+      <strong>+20 segundos</strong><br>
+      Cuesta: 30 monedas
+      <button class="btn-comprar" onclick="comprarTiempo()">Comprar</button>
+    </div>
+
+    <div class="item-tienda">
+      <strong>+2 espacios de maleta</strong><br>
+      Cuesta: 40 monedas
+      <button class="btn-comprar" onclick="comprarMaleta()">Comprar</button>
+    </div>
+
+    <div class="item-tienda">
+      <strong>+10 velocidad</strong><br>
+      Cuesta: 50 monedas
+      <button class="btn-comprar" onclick="comprarVelocidad()">Comprar</button>
+    </div>
+
+    <div class="item-tienda">
+      <strong>Aura dorada para Yany</strong><br>
+      Cuesta: 60 monedas
+      <button class="btn-comprar" onclick="comprarAura()">Comprar</button>
+    </div>
+  </div>
+
+  <div id="controles-movil">
+    <div class="grupo-movil">
+      <button class="btn-touch" onclick="moverTouch('izq')">◀</button>
+      <button class="btn-touch" onclick="moverTouch('arr')">▲</button>
+      <button class="btn-touch" onclick="moverTouch('aba')">▼</button>
+      <button class="btn-touch" onclick="moverTouch('der')">▶</button>
+    </div>
+    <div class="grupo-movil">
+      <button class="btn-touch" onclick="accionTouch()">E</button>
+      <button class="btn-touch" onclick="abrirSeleccionTouch()">Y</button>
+      <button class="btn-touch" onclick="toggleLibro()">L</button>
+      <button class="btn-touch" onclick="toggleTienda()">T</button>
+    </div>
+  </div>
+
+  <script>
+    let juegoIniciado = false;
+    let juegoPausado = false;
+
+    let px = 430;
+    let py = 320;
+    let nivel = 1;
+    let tiempo = 60;
+    let tiempoBase = 60;
+    let crono = null;
+    let monedas = 0;
+    let velocidad = 35;
+    let capacidadMaleta = 8;
+    let auraActiva = false;
+
+    let maleta = [];
+    let fab = {
+      molde: "",
+      cristales: [],
+      metalPrincipal: "",
+      metalExtra: ""
+    };
+
+    let ped = {
+      molde: "",
+      cristales: [],
+      metalPrincipal: "aluminio",
+      metalExtra: ""
+    };
+
+    let fase = "Limpieza";
+    let btnIdx = 0;
+    let libroColeccion = [];
+    let cristalesObjetivo = 1;
+    let metalExtraActivo = false;
+    let cristalesLimpios = false;
+    let piezaPulida = false;
+
+    const moldes = ['nexus', 'arca', 'estandar', 'colgante'];
+    const cristales = ['esmeralda', 'amatista', 'cuarzo'];
+    const metales = ['aluminio', 'bronce', 'cobre'];
+
+    const tiposCliente = ['normal', 'cansado', 'alegre', 'premium', 'alterado'];
+
+    const altarMoldes = document.getElementById('altar-moldes');
+    const altarCristales = document.getElementById('altar-cristales');
+    const altarMetales = document.getElementById('altar-metales');
+
+    const estLimpieza = document.getElementById('est-limpieza');
+    const estEnsamble = document.getElementById('est-ensamble');
+    const estResina = document.getElementById('est-resina');
+    const estPulido = document.getElementById('est-pulido');
+    const estTesla = document.getElementById('est-tesla');
+    const estEntrega = document.getElementById('est-entrega');
+
+    actualizarLibro();
+    actualizarHUD();
+    actualizarAura();
+
+    function iniciarJuego() {
+      document.getElementById('inicio').style.display = 'none';
+      juegoIniciado = true;
+      setTimeout(llegarCliente, 500);
+    }
+
+    function togglePausa() {
+      if (!juegoIniciado) return;
+
+      juegoPausado = !juegoPausado;
+      document.getElementById('btn-pausa').textContent = juegoPausado ? '▶️ Play' : '⏸️ Pausa';
+
+      if (juegoPausado) {
+        clearInterval(crono);
+      } else {
+        iniciarReloj();
+      }
+    }
+
+    function toggleLibro() {
+      document.getElementById('libro-panel').classList.toggle('abierto');
+      document.getElementById('tienda-panel').classList.remove('abierto');
+    }
+
+    function toggleTienda() {
+      document.getElementById('tienda-panel').classList.toggle('abierto');
+      document.getElementById('libro-panel').classList.remove('abierto');
+    }
+
+    function comprarTiempo() {
+      if (monedas < 30) {
+        alert("No tienes suficientes monedas.");
+        return;
+      }
+      monedas -= 30;
+      tiempoBase += 20;
+      actualizarHUD();
+    }
+
+    function comprarMaleta() {
+      if (monedas < 40) {
+        alert("No tienes suficientes monedas.");
+        return;
+      }
+      monedas -= 40;
+      capacidadMaleta += 2;
+      actualizarHUD();
+    }
+
+    function comprarVelocidad() {
+      if (monedas < 50) {
+        alert("No tienes suficientes monedas.");
+        return;
+      }
+      monedas -= 50;
+      velocidad += 10;
+      actualizarHUD();
+    }
+
+    function comprarAura() {
+      if (auraActiva) {
+        alert("Ya compraste el aura.");
+        return;
+      }
+      if (monedas < 60) {
+        alert("No tienes suficientes monedas.");
+        return;
+      }
+      monedas -= 60;
+      auraActiva = true;
+      actualizarHUD();
+      actualizarAura();
+    }
+
+    function actualizarAura() {
+      const aura = document.getElementById('aura-yany');
+      aura.style.display = auraActiva ? 'block' : 'none';
+      aura.style.left = (px - 18) + 'px';
+      aura.style.top = (py - 18) + 'px';
+    }
+
+    function actualizarLibro() {
+      const lista = document.getElementById('lista-libro');
+
+      if (libroColeccion.length === 0) {
+        lista.innerHTML = `<p class="texto-libro-vacio">Todavía no has registrado mezclas.</p>`;
+        return;
+      }
+
+      lista.innerHTML = libroColeccion.map((pieza, index) => `
+        <div class="entrada-libro">
+          <strong>Mezcla #${index + 1}</strong><br>
+          Molde: ${pieza.molde}<br>
+          Cristales: ${pieza.cristales.join(", ")}<br>
+          Metal principal: ${pieza.metalPrincipal}<br>
+          ${pieza.metalExtra ? `Metal extra: ${pieza.metalExtra}<br>` : ""}
+          <button class="btn-libro-wa" onclick="pedirDesdeLibro(${index})">Pedir a Yany</button>
+        </div>
+      `).join('');
+    }
+
+    function mostrarBonus(texto, id, offsetY) {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.style.left = px + 'px';
+      el.style.top = (py - offsetY) + 'px';
+      el.style.display = 'block';
+
+      setTimeout(() => {
+        el.style.display = 'none';
+      }, 1800);
+    }
+
+    function mostrarEfecto(id, x, y, tiempoMostrar = 1200) {
+      const el = document.getElementById(id);
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.display = 'block';
+
+      setTimeout(() => {
+        el.style.display = 'none';
+      }, tiempoMostrar);
+    }
+
+    function registrarEnLibro() {
+      const claveNueva = JSON.stringify({
+        molde: fab.molde,
+        cristales: [...fab.cristales].sort(),
+        metalPrincipal: fab.metalPrincipal,
+        metalExtra: fab.metalExtra
+      });
+
+      const existe = libroColeccion.some(p => {
+        const claveExistente = JSON.stringify({
+          molde: p.molde,
+          cristales: [...p.cristales].sort(),
+          metalPrincipal: p.metalPrincipal,
+          metalExtra: p.metalExtra
+        });
+        return claveExistente === claveNueva;
+      });
+
+      if (!existe) {
+        libroColeccion.push({
+          molde: fab.molde,
+          cristales: [...fab.cristales],
+          metalPrincipal: fab.metalPrincipal,
+          metalExtra: fab.metalExtra
+        });
+
+        actualizarLibro();
+        monedas += 20;
+        actualizarHUD();
+        mostrarBonus("+20 NUEVA RECETA", "bonus-pop", 90);
+      }
+    }
+
+    function pedirDesdeLibro(index) {
+      const pieza = libroColeccion[index];
+
+      const msg = `Hola Yany 🔥
+
+Hice esta receta en tu libro de mezclas del juego.
+
+Molde: ${pieza.molde}
+Cristales: ${pieza.cristales.join(", ")}
+Metal principal: ${pieza.metalPrincipal}
+${pieza.metalExtra ? `Metal extra: ${pieza.metalExtra}` : ""}
+
+Me gustó mucho esta mezcla. ¿Me la podrías hacer en la vida real? ¿Y cuánto me cobrarías?`;
+
+      window.open(`https://wa.me/18622649954?text=${encodeURIComponent(msg)}`);
+    }
+
+    function obtenerImagenCliente(tipo) {
+      const mapa = {
+        normal: 'img/cliente_normal.png',
+        cansado: 'img/cliente_cansado.png',
+        alegre: 'img/cliente_alegre.png',
+        premium: 'img/cliente_premium.png',
+        alterado: 'img/cliente_alterado.png'
+      };
+      return mapa[tipo] || 'img/cliente.png';
+    }
+
+    function configurarClienteVisual(tipo) {
+      const imgCliente = document.getElementById('img-cliente');
+      const imgEnte = document.getElementById('img-ente');
+
+      imgCliente.src = obtenerImagenCliente(tipo);
+      imgCliente.onerror = function () {
+        this.onerror = null;
+        this.src = 'img/cliente.png';
+      };
+
+      imgCliente.style.filter = "none";
+      imgEnte.style.display = "none";
+
+      if (tipo === 'cansado') {
+        imgCliente.style.filter = "drop-shadow(0 0 8px rgba(120,180,255,0.6))";
+      }
+
+      if (tipo === 'alegre') {
+        imgCliente.style.filter = "drop-shadow(0 0 8px rgba(255,215,0,0.7))";
+      }
+
+      if (tipo === 'premium') {
+        imgCliente.style.filter = "drop-shadow(0 0 10px rgba(255,215,0,0.9))";
+      }
+
+      if (tipo === 'alterado') {
+        imgCliente.style.filter = "drop-shadow(0 0 10px rgba(180,0,255,0.65))";
+        imgEnte.style.display = "block";
+      }
+    }
+
+    function entrarCliente(callback) {
+      document.getElementById('cliente-cont').style.left = '-160px';
+
+      setTimeout(() => {
+        document.getElementById('cliente-cont').style.left = '80px';
+        setTimeout(() => {
+          if (callback) callback();
+        }, 1300);
+      }, 100);
+    }
+
+    function salirCliente(callback) {
+      document.getElementById('nube').style.display = 'none';
+      document.getElementById('cliente-cont').style.left = '-160px';
+
+      setTimeout(() => {
+        if (callback) callback();
+      }, 1300);
+    }
+
+    function construirPedidoVisual() {
+      const nube = document.getElementById('nube');
+
+      let html = `<img src="img/${ped.molde}.png" class="icon-nube" alt="">`;
+
+      ped.cristales.forEach(c => {
+        html += `<img src="img/${c}.png" class="icon-nube" alt="">`;
+      });
+
+      html += `<img src="img/aluminio.png" class="icon-nube" alt="">`;
+
+      if (ped.metalExtra) {
+        html += `<img src="img/${ped.metalExtra}.png" class="icon-nube" alt="">`;
+      }
+
+      nube.innerHTML = html;
+      nube.style.display = 'flex';
+    }
+
+    function llegarCliente() {
+      const tipo = tiposCliente[Math.floor(Math.random() * tiposCliente.length)];
+      configurarClienteVisual(tipo);
+
+      entrarCliente(() => {
+        if (nivel === 1) cristalesObjetivo = 1;
+        if (nivel === 2) cristalesObjetivo = 2;
+        if (nivel >= 3) cristalesObjetivo = 3;
+
+        metalExtraActivo = nivel >= 2;
+
+        ped.molde = moldes[Math.floor(Math.random() * moldes.length)];
+        ped.cristales = [];
+        ped.metalPrincipal = "aluminio";
+        ped.metalExtra = "";
+
+        for (let i = 0; i < cristalesObjetivo; i++) {
+          ped.cristales.push(cristales[Math.floor(Math.random() * cristales.length)]);
+        }
+
+        if (metalExtraActivo) {
+          const extras = metales.filter(m => m !== "aluminio");
+          ped.metalExtra = extras[Math.floor(Math.random() * extras.length)];
+        }
+
+        if (tipo === 'premium') {
+          if (!metalExtraActivo) {
+            const extras = metales.filter(m => m !== "aluminio");
+            ped.metalExtra = extras[Math.floor(Math.random() * extras.length)];
+            metalExtraActivo = true;
+          }
+        }
+
+        construirPedidoVisual();
+        iniciarReloj();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!juegoIniciado || juegoPausado) return;
+
+      const k = e.key.toLowerCase();
+
+      if (k === 'l') {
+        toggleLibro();
+        return;
+      }
+
+      if (k === 't') {
+        toggleTienda();
+        return;
+      }
+
+      if (document.getElementById('panel-seleccion').style.display === 'grid') {
+        const btns = document.querySelectorAll('.op');
+        if (!btns.length) return;
+
+        if (k === 'a') btnIdx = (btnIdx > 0) ? btnIdx - 1 : btns.length - 1;
+        if (k === 'd') btnIdx = (btnIdx + 1) % btns.length;
+
+        btns.forEach((b, i) => {
+          b.className = (i === btnIdx) ? 'op active' : 'op';
+        });
+
+        if (k === 'y') btns[btnIdx].click();
+        return;
+      }
+
+      moverPorTecla(k);
+    });
+
+    function moverPorTecla(k) {
+      if (k === 'w' && py > 20) py -= velocidad;
+      if (k === 's' && py < window.innerHeight - 150) py += velocidad;
+
+      if (k === 'a' && px > 20) {
+        px -= velocidad;
+        document.getElementById('yany').style.transform = 'scaleX(-1)';
+      }
+
+      if (k === 'd' && px < window.innerWidth - 120) {
+        px += velocidad;
+        document.getElementById('yany').style.transform = 'scaleX(1)';
+      }
+
+      if (k === 'y') abrirMenuMina();
+      if (k === 'e') interactuar();
+
+      if (k === 'r') {
+        maleta = [];
+        document.getElementById('txt-maleta').innerText = "Vacía";
+        sonar('snd-error');
+      }
+
+      actualizarPosicionYany();
+    }
+
+    function moverTouch(dir) {
+      if (!juegoIniciado || juegoPausado) return;
+      if (dir === 'arr') moverPorTecla('w');
+      if (dir === 'aba') moverPorTecla('s');
+      if (dir === 'izq') moverPorTecla('a');
+      if (dir === 'der') moverPorTecla('d');
+    }
+
+    function accionTouch() {
+      if (!juegoIniciado || juegoPausado) return;
+      interactuar();
+    }
+
+    function abrirSeleccionTouch() {
+      if (!juegoIniciado || juegoPausado) return;
+      abrirMenuMina();
+    }
+
+    function actualizarPosicionYany() {
+      document.getElementById('yany').style.left = px + 'px';
+      document.getElementById('yany').style.top = py + 'px';
+      actualizarAura();
+    }
+
+    function obtenerCentroPersonaje() {
+      return {
+        x: px + 57,
+        y: py + 57
+      };
+    }
+
+    function distanciaAlElemento(el) {
+      const centroPersonaje = obtenerCentroPersonaje();
+      const rect = el.getBoundingClientRect();
+
+      const centroElemento = {
+        x: rect.left + (rect.width / 2),
+        y: rect.top + (rect.height / 2) - document.getElementById('hud').offsetHeight
+      };
+
+      const dx = centroPersonaje.x - centroElemento.x;
+      const dy = centroPersonaje.y - centroElemento.y;
+
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    function abrirMenuMina() {
+      const zonas = [
+        { el: altarMoldes, opts: moldes },
+        { el: altarCristales, opts: cristales },
+        { el: altarMetales, opts: metales }
+      ];
+
+      let zonaMasCercana = null;
+      let distanciaMenor = Infinity;
+
+      zonas.forEach(zona => {
+        const d = distanciaAlElemento(zona.el);
+        if (d < distanciaMenor) {
+          distanciaMenor = d;
+          zonaMasCercana = zona;
+        }
+      });
+
+      if (distanciaMenor > 130) {
+        sonar('snd-error');
+        return;
+      }
+
+      const panel = document.getElementById('panel-seleccion');
+      panel.style.display = 'grid';
+      panel.innerHTML = zonaMasCercana.opts
+        .map(o => `<button class="op" onclick="recoger('${o}')">${o}</button>`)
+        .join('');
+
+      btnIdx = 0;
+      const botones = document.querySelectorAll('.op');
+      if (botones.length) botones[0].className = 'op active';
+    }
+
+    function recoger(item) {
+      if (maleta.length >= capacidadMaleta) return;
+
+      maleta.push(item);
+      document.getElementById('txt-maleta').innerText = maleta.join(", ");
+      document.getElementById('panel-seleccion').style.display = 'none';
+      sonar('snd-recoger');
+    }
+
+    function interactuar() {
+      if (juegoPausado) return;
+
+      const dLimpieza = distanciaAlElemento(estLimpieza);
+      const dEnsamble = distanciaAlElemento(estEnsamble);
+      const dResina = distanciaAlElemento(estResina);
+      const dPulido = distanciaAlElemento(estPulido);
+      const dTesla = distanciaAlElemento(estTesla);
+      const dEntrega = distanciaAlElemento(estEntrega);
+
+      if (dLimpieza < 150 && fase === "Limpieza") {
+        const tieneCristal = maleta.some(item => cristales.includes(item));
+
+        if (!tieneCristal) {
+          alert("No tienes cristales para limpiar.");
+          return;
+        }
+
+        cristalesLimpios = true;
+        sonar('snd-splash');
+        mostrarEfecto('efecto-limpieza', 260, 180, 1000);
+
+        fase = "Ensamble";
+        actualizarHUD();
+        return;
+      }
+
+      if (dEnsamble < 150 && fase === "Ensamble") {
+        if (!cristalesLimpios) {
+          alert("Primero debes limpiar los cristales.");
+          return;
+        }
+
+        document.getElementById('panel-seleccion').style.display = 'grid';
+        abrirMenuEnsamble('molde');
+        return;
+      }
+
+      if (dResina < 150 && fase === "Resina") {
+        document.getElementById('v-resina').style.display = 'block';
+        sonar('snd-magia');
+        mostrarEfecto('efecto-humo', 1130, 180, 1200);
+
+        fase = "Pulido";
+        actualizarHUD();
+        return;
+      }
+
+      if (dPulido < 150 && fase === "Pulido") {
+        piezaPulida = true;
+        sonar('snd-brillo');
+        mostrarEfecto('efecto-pulido', 260, 520, 1000);
+
+        fase = "Tesla";
+        actualizarHUD();
+        return;
+      }
+
+      if (dTesla < 150 && fase === "Tesla") {
+        if (!piezaPulida) {
+          alert("Debes pulir la pieza primero.");
+          return;
+        }
+
+        document.getElementById('v-agujas').style.opacity = '1';
+        sonar('snd-electrico');
+        mostrarEfecto('efecto-tesla', 520, 500, 1200);
+
+        fase = "Entrega";
+        actualizarHUD();
+        return;
+      }
+
+      if (dEntrega < 150 && fase === "Entrega") {
+        document.getElementById('v-caja').style.display = 'block';
+        verificar();
+        return;
+      }
+
+      sonar('snd-error');
+    }
+
+    function abrirMenuEnsamble(tipo) {
+      let opts = [];
+
+      if (tipo === 'molde') opts = moldes;
+      if (tipo === 'cristal') opts = cristales;
+      if (tipo === 'metalPrincipal') opts = ["aluminio"];
+      if (tipo === 'metalExtra') opts = metales.filter(m => m !== "aluminio");
+
+      const panel = document.getElementById('panel-seleccion');
+      panel.innerHTML = opts.map(o => `<button class="op" onclick="ponerEnMesa('${tipo}','${o}')">${o}</button>`).join('');
+
+      btnIdx = 0;
+      const botones = document.querySelectorAll('.op');
+      if (botones.length) botones[0].className = 'op active';
+    }
+
+    function actualizarCristalesEnVisor() {
+      document.getElementById('v-cristal1').src = fab.cristales[0] ? `img/${fab.cristales[0]}.png` : "";
+      document.getElementById('v-cristal2').src = fab.cristales[1] ? `img/${fab.cristales[1]}.png` : "";
+      document.getElementById('v-cristal3').src = fab.cristales[2] ? `img/${fab.cristales[2]}.png` : "";
+    }
+
+    function ponerEnMesa(tipo, nombre) {
+      if (!maleta.includes(nombre)) {
+        sonar('snd-error');
+        alert("No tienes ese material en la maleta.");
+        return;
+      }
+
+      if (tipo === 'molde') {
+        fab.molde = nombre;
+        document.getElementById('v-molde').src = `img/${nombre}.png`;
+        abrirMenuEnsamble('cristal');
+        return;
+      }
+
+      if (tipo === 'cristal') {
+        if (fab.cristales.length >= cristalesObjetivo) {
+          sonar('snd-error');
+          return;
+        }
+
+        fab.cristales.push(nombre);
+        actualizarCristalesEnVisor();
+
+        if (fab.cristales.length < cristalesObjetivo) {
+          abrirMenuEnsamble('cristal');
+        } else {
+          abrirMenuEnsamble('metalPrincipal');
+        }
+        return;
+      }
+
+      if (tipo === 'metalPrincipal') {
+        fab.metalPrincipal = nombre;
+        document.getElementById('v-metal').src = `img/${nombre}.png`;
+
+        if (metalExtraActivo) {
+          abrirMenuEnsamble('metalExtra');
+        } else {
+          document.getElementById('panel-seleccion').style.display = 'none';
+          fase = "Resina";
+          actualizarHUD();
+        }
+        return;
+      }
+
+      if (tipo === 'metalExtra') {
+        fab.metalExtra = nombre;
+        document.getElementById('panel-seleccion').style.display = 'none';
+        fase = "Resina";
+        actualizarHUD();
+      }
+    }
+
+    function verificar() {
+      clearInterval(crono);
+
+      const cristalesPedidoOrdenados = [...ped.cristales].sort();
+      const cristalesFabOrdenados = [...fab.cristales].sort();
+
+      const correcta =
+        fab.molde === ped.molde &&
+        fab.metalPrincipal === "aluminio" &&
+        JSON.stringify(cristalesFabOrdenados) === JSON.stringify(cristalesPedidoOrdenados) &&
+        ((ped.metalExtra === "" && fab.metalExtra === "") || fab.metalExtra === ped.metalExtra);
+
+      if (correcta) {
+        mostrarBonus(`SUTIL!!`, "sutil-pop", 50);
+        sonar('snd-exito');
+
+        const ganancia = 10 * nivel;
+        monedas += ganancia;
+        actualizarHUD();
+        mostrarBonus(`+${ganancia} MONEDAS`, "coin-pop", 85);
+
+        registrarEnLibro();
+
+        setTimeout(() => {
+          salirCliente(() => {
+            nivel++;
+            limpiarTodo();
+            llegarCliente();
+          });
+        }, 1400);
+      } else {
+        sonar('snd-error');
+        alert("La mezcla falló. No coincide con el pedido del cliente.");
+
+        setTimeout(() => {
+          salirCliente(() => {
+            limpiarTodo();
+            llegarCliente();
+          });
+        }, 500);
+      }
+    }
+
+    function limpiarTodo() {
+      maleta = [];
+      fab = {
+        molde: "",
+        cristales: [],
+        metalPrincipal: "",
+        metalExtra: ""
+      };
+      fase = "Limpieza";
+      cristalesLimpios = false;
+      piezaPulida = false;
+
+      document.getElementById('txt-maleta').innerText = "Vacía";
+      document.getElementById('v-molde').src = "";
+      document.getElementById('v-metal').src = "";
+      document.getElementById('v-cristal1').src = "";
+      document.getElementById('v-cristal2').src = "";
+      document.getElementById('v-cristal3').src = "";
+      document.getElementById('v-resina').style.display = 'none';
+      document.getElementById('v-caja').style.display = 'none';
+      document.getElementById('v-agujas').style.opacity = '0.3';
+      document.getElementById('nube').style.display = 'none';
+      document.getElementById('txt-lvl').innerText = nivel;
+      document.getElementById('txt-tiempo').innerText = tiempoBase;
+      document.getElementById('panel-seleccion').style.display = 'none';
+
+      tiempo = tiempoBase;
+      actualizarHUD();
+    }
+
+    function actualizarHUD() {
+      let textoFase = "";
+
+      if (fase === "Limpieza") textoFase = "Limpieza";
+      if (fase === "Ensamble") textoFase = "Ensamble";
+      if (fase === "Resina") textoFase = "Resina";
+      if (fase === "Pulido") textoFase = "Pulido";
+      if (fase === "Tesla") textoFase = "Carga Tesla";
+      if (fase === "Entrega") textoFase = "Entrega";
+
+      document.getElementById('txt-fase').innerText = textoFase;
+      document.getElementById('txt-lvl').innerText = nivel;
+      document.getElementById('txt-monedas').innerText = monedas;
+    }
+
+    function sonar(id) {
+      const a = document.getElementById(id);
+      if (a) {
+        a.currentTime = 0;
+        a.play().catch(() => {});
+      }
+    }
+
+    function iniciarReloj() {
+      clearInterval(crono);
+      tiempo = tiempoBase;
+      document.getElementById('txt-tiempo').innerText = tiempo;
+
+      crono = setInterval(() => {
+        if (juegoPausado) return;
+
+        tiempo--;
+        document.getElementById('txt-tiempo').innerText = tiempo;
+
+        if (tiempo <= 0) {
+          clearInterval(crono);
+          sonar('snd-error');
+          alert("¡Tiempo fuera! Se perdió el pedido.");
+
+          salirCliente(() => {
+            limpiarTodo();
+            llegarCliente();
+          });
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
